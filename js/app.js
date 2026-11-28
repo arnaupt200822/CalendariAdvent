@@ -16,6 +16,12 @@
   const TIMEZONE = CFG.timezone || "Europe/Madrid";
   const STORE = `advent-${YEAR}`;
 
+  /* -------------------------------------------------------
+     ACCÉS: pantalla de contrasenya abans del calendari
+     ------------------------------------------------------- */
+  const ACCESS_PASSWORD = "Elmeuregal";
+  const ACCESS_SESSION_KEY = `${STORE}-access`;
+
   /* Icones SVG en línia (hereten el color del text) */
   const ICONS = {
     star: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4l2.6 6.2 6.7.6-5.1 4.4 1.5 6.6L12 17.9l-5.7 3.3 1.5-6.6L2.7 10.2l6.7-.6L12 3.4z"/></svg>`,
@@ -1166,10 +1172,86 @@
     }, 60000);
   }
 
+  /* ---------- Accés: pantalla de contrasenya ---------- */
+  function hasAccessGrant() {
+    try {
+      return sessionStorage.getItem(ACCESS_SESSION_KEY) === "1";
+    } catch (err) { return false; }
+  }
+
+  function grantAccess() {
+    try { sessionStorage.setItem(ACCESS_SESSION_KEY, "1"); } catch (err) { /* ignore */ }
+  }
+
+  function showAccessGate() {
+    if (!el.accessScreen) return;
+    el.accessScreen.hidden = false;
+    document.body.classList.add("is-locked");
+    const input = el.accessInput;
+    if (input) {
+      setTimeout(() => {
+        if (el.accessScreen && !el.accessScreen.hidden) {
+          input.focus({ preventScroll: true });
+        }
+      }, 80);
+    }
+  }
+
+  function hideAccessGate() {
+    if (!el.accessScreen) return;
+    el.accessScreen.hidden = true;
+    document.body.classList.remove("is-locked");
+  }
+
+  function setupAccessGate() {
+    const form = el.accessForm;
+    const input = el.accessInput;
+    const error = el.accessError;
+    if (!form || !input) return;
+
+    const submitAccess = () => {
+      if (input.value === ACCESS_PASSWORD) {
+        grantAccess();
+        hideAccessGate();
+      } else {
+        if (error) error.hidden = false;
+        input.focus({ preventScroll: true });
+      }
+    };
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      submitAccess();
+    });
+
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        submitAccess();
+      }
+    });
+  }
+
+  function maybeShowAccessGate() {
+    const locked = !state.preview && !hasAccessGrant();
+    if (el.accessScreen) {
+      el.accessScreen.hidden = !locked;
+    }
+    if (locked) {
+      showAccessGate();
+    } else {
+      hideAccessGate();
+    }
+  }
+
   /* ---------- Inici ---------- */
   function init() {
     el.modal = $("#modal");
     el.closeBtn = $("#modalClose");
+    el.accessScreen = $("#accessScreen");
+    el.accessForm = $("#accessForm");
+    el.accessInput = $("#accessPassword");
+    el.accessError = $("#accessError");
 
     loadState().then(() => {
       applyCopy();
@@ -1180,6 +1262,8 @@
       setupPreview();
       setupAmbientMusic();
       bindGlobal();
+      setupAccessGate();
+      maybeShowAccessGate();
       watchDateChanges();
     });
   }
