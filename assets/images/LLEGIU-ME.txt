@@ -1,0 +1,20 @@
+FOTOGRAFIES
+===========
+
+Desa aquí les fotos amb aquests noms:
+
+  dia-02.jpg
+  dia-06.jpg
+  dia-12.jpg
+  dia-17.jpg
+  dia-24.jpg
+
+Pots fer servir .jpg, .png o .webp: només cal que canviïs
+la ruta "src" al fitxer del dia corresponent (carpeta /content).
+
+Consells:
+- Mida recomanada: 1200 × 1500 px (vertical, 4:5).
+- Comprimeix-les abans de publicar (per exemple amb squoosh.app)
+  perquè la web vagi ràpida al mòbil.
+- Si una foto no existeix, la finestra mostra un marc bonic
+  amb la ruta on hauria d'anar. No es trenca res.

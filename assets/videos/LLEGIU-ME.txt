@@ -1,0 +1,21 @@
+VÍDEOS
+=======
+
+Desa aquí els vídeos amb aquests noms:
+
+  dia-09.mp4
+  dia-19.mp4
+
+Consells:
+- Format MP4 (H.264 + AAC) perquè funcioni a iPhone i Android.
+- Intenta que no passin de 20-30 MB.
+- Pots penjar-los a YouTube com a "no llistat" i fer servir
+  el bloc de vídeo amb "embed" en lloc de "src":
+
+    {
+      type: "video",
+      embed: "https://www.youtube.com/embed/ID_DEL_VIDEO",
+      caption: "El nostre vídeo"
+    }
+
+- Si el fitxer no existeix, es mostra un marc elegant amb la ruta.

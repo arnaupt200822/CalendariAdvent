@@ -1,0 +1,18 @@
+ÀUDIO
+=====
+
+Aquí pots desar música o notes de veu.
+
+Per posar música de fons a tota la web:
+1. Desa un fitxer, per exemple: ambient.mp3
+2. Obre js/config.js i escriu:
+   ambientMusic: "assets/audio/ambient.mp3"
+   (de moment el botó de música no s'ha activat en aquesta versió;
+   el camp queda preparat per afegir-lo)
+
+Per posar una cançó dins d'un dia concret:
+1. Desa el fitxer aquí, per exemple: canco-03.mp3
+2. Al fitxer del dia, dins del bloc "song", afegeix:
+   audio: "assets/audio/canco-03.mp3"
+
+Consell: fes servir àudios curts i comprimits (mp3 o m4a).

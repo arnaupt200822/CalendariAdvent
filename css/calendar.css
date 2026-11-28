@@ -1,0 +1,617 @@
+/* =========================================================
+   Calendari d'advent · graella i finestres
+   Cada dia té una variant pròpia (color, forma, patró)
+   ========================================================= */
+
+.doors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(9px, 2.4vw, 18px);
+}
+
+@media (min-width: 480px) {
+  .doors { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (min-width: 720px) {
+  .doors { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
+}
+
+/* ---------- Finestra base ---------- */
+.door {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold-200);
+  cursor: pointer;
+  perspective: 900px;
+  -webkit-tap-highlight-color: transparent;
+  animation: doorIn 0.8s var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+.door__inner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--door-line, rgba(239, 213, 154, 0.45));
+  border-radius: var(--door-radius, 18px);
+  background: var(--door-bg, linear-gradient(160deg, #6b1c30, #2e0a12));
+  color: var(--door-ink, var(--gold-200));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -20px 34px rgba(0, 0, 0, 0.28),
+    0 16px 26px -18px rgba(0, 0, 0, 0.9);
+  transform-style: preserve-3d;
+  transition: transform 0.55s var(--ease-spring), box-shadow 0.45s var(--ease-soft), filter 0.45s;
+}
+
+.door__pattern {
+  position: absolute;
+  inset: 0;
+  background-image: var(--door-pattern, none);
+  background-size: var(--door-pattern-size, auto);
+  opacity: var(--door-pattern-opacity, 0.55);
+  pointer-events: none;
+}
+
+.door__frame {
+  position: absolute;
+  inset: 6px;
+  border: 1px solid var(--door-frame, rgba(255, 255, 255, 0.2));
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.door__orn {
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  width: clamp(14px, 20%, 24px);
+  color: var(--door-orn, currentColor);
+  opacity: 0.85;
+  transform: translateX(-50%);
+  transition: transform 0.45s var(--ease-spring), opacity 0.3s;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.3));
+}
+
+.door__orn svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.door__num {
+  position: relative;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.55rem, 6vw, 2.55rem);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.28);
+}
+
+.door__badge {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border: 1px solid rgba(239, 213, 154, 0.4);
+  border-radius: 50%;
+  background: rgba(20, 4, 8, 0.55);
+  color: var(--gold-200);
+  opacity: 0;
+  transform: scale(0.55);
+  transition: opacity 0.35s, transform 0.35s var(--ease-spring);
+}
+
+.door__badge svg {
+  width: 11px;
+  height: 11px;
+}
+
+.door.is-locked .door__badge,
+.door.is-opened .door__badge {
+  opacity: 1;
+  transform: none;
+}
+
+.door.is-opened .door__badge {
+  background: linear-gradient(135deg, var(--gold-100), var(--gold-300));
+  border-color: rgba(255, 255, 255, 0.5);
+  color: var(--wine-800);
+}
+
+/* Brillantor que recorre les finestres disponibles */
+.door__inner::after {
+  content: "";
+  position: absolute;
+  inset: -45%;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.4) 50%, transparent 60%);
+  opacity: 0;
+  transform: translateX(-70%) rotate(8deg);
+  pointer-events: none;
+}
+
+.door.is-unlocked .door__inner::after {
+  opacity: 0.5;
+  animation: doorSweep 7.5s var(--ease-soft) infinite;
+  animation-delay: var(--sweep, 0s);
+}
+
+.door:nth-child(3n) { --sweep: 1.4s; }
+.door:nth-child(3n + 1) { --sweep: 2.8s; }
+.door:nth-child(4n) { --sweep: 4.2s; }
+
+/* Bloquejada */
+.door.is-locked {
+  cursor: not-allowed;
+}
+
+.door.is-locked .door__inner {
+  filter: saturate(0.42) brightness(0.62);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 12px 22px -18px #000;
+}
+
+.door.is-locked .door__num {
+  opacity: 0.62;
+}
+
+.door.is-locked .door__orn {
+  opacity: 0.4;
+}
+
+/* Oberta */
+.door.is-opened .door__inner {
+  box-shadow:
+    inset 0 0 0 1px rgba(247, 231, 190, 0.28),
+    0 0 0 1px rgba(239, 213, 154, 0.4),
+    0 18px 32px -20px rgba(0, 0, 0, 0.85),
+    0 0 24px -10px rgba(239, 213, 154, 0.5);
+}
+
+.door.is-opened .door__inner::after {
+  animation: none;
+  opacity: 0;
+}
+
+/* Interacció */
+@media (hover: hover) {
+  .door.is-unlocked:hover .door__inner {
+    transform: translateY(-5px) rotateX(7deg) scale(1.015);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      0 28px 42px -22px rgba(0, 0, 0, 0.95),
+      0 0 0 1px rgba(247, 231, 190, 0.45),
+      0 0 34px -8px rgba(247, 231, 190, 0.45);
+  }
+
+  .door.is-unlocked:hover .door__orn {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.12);
+  }
+}
+
+.door.is-unlocked:focus-visible .door__inner {
+  box-shadow:
+    0 0 0 2px var(--wine-900),
+    0 0 0 4px var(--gold-200),
+    0 0 30px -4px rgba(247, 231, 190, 0.6);
+}
+
+.door:active .door__inner {
+  transform: scale(0.965);
+}
+
+/* Sacsejada per a les bloquejades */
+.door.is-shaking .door__inner {
+  animation: doorShake 0.5s var(--ease-soft);
+}
+
+/* Obertura 3D */
+.door.is-opening {
+  z-index: 6;
+}
+
+.door.is-opening .door__inner {
+  animation: doorOpen 0.75s var(--ease-spring) both;
+  box-shadow: 0 0 70px rgba(247, 231, 190, 0.8);
+}
+
+/* ---------- Variants ---------- */
+/* 1 · arc de pedra i or */
+.door--v1 .door__inner {
+  --door-bg: linear-gradient(165deg, #6b1c30 0%, #3f0e1a 60%, #2e0a12 100%);
+  --door-ink: #f7e7be;
+  --door-radius: 50% 50% 14px 14px / 34% 34% 10px 10px;
+  --door-line: rgba(239, 213, 154, 0.55);
+  --door-pattern: radial-gradient(circle, rgba(247, 231, 190, 0.55) 1px, transparent 1.7px);
+  --door-pattern-size: 13px 13px;
+  --door-pattern-opacity: 0.35;
+}
+
+/* 2 · cercle de rosa */
+.door--v2 .door__inner {
+  --door-bg: linear-gradient(150deg, #fbe6e9, #e7b4bf 70%, #d79aa8);
+  --door-ink: #6b1c30;
+  --door-radius: 50%;
+  --door-line: rgba(107, 28, 48, 0.3);
+  --door-frame: rgba(255, 255, 255, 0.55);
+  --door-pattern: radial-gradient(circle, rgba(107, 28, 48, 0.3) 1.2px, transparent 1.8px);
+  --door-pattern-size: 16px 16px;
+  --door-pattern-opacity: 0.4;
+}
+
+/* 3 · crema amb ratlles daurades */
+.door--v3 .door__inner {
+  --door-bg: linear-gradient(155deg, #fffbf3, #f6e7d3);
+  --door-ink: #832540;
+  --door-radius: 16px;
+  --door-line: rgba(199, 159, 85, 0.65);
+  --door-pattern: repeating-linear-gradient(45deg, rgba(199, 159, 85, 0.22) 0 1px, transparent 1px 11px);
+  --door-pattern-opacity: 0.75;
+}
+
+/* 4 · or antic amb raigs */
+.door--v4 .door__inner {
+  --door-bg: linear-gradient(160deg, #f7e7be, #ddb86f 55%, #c79f55);
+  --door-ink: #4a1220;
+  --door-radius: 50% 50% 12px 12px / 30% 30% 10px 10px;
+  --door-line: rgba(122, 31, 51, 0.4);
+  --door-pattern: conic-gradient(from 190deg at 50% 118%, rgba(122, 31, 51, 0.16) 0 5deg, transparent 5deg 17deg);
+  --door-pattern-opacity: 0.7;
+}
+
+/* 5 · pruna amb quadrícula */
+.door--v5 .door__inner {
+  --door-bg: linear-gradient(160deg, #832540, #521424 70%);
+  --door-ink: #f3d2d8;
+  --door-radius: 30%;
+  --door-line: rgba(243, 210, 216, 0.35);
+  --door-pattern: radial-gradient(circle, rgba(243, 210, 216, 0.4) 1px, transparent 1.6px);
+  --door-pattern-size: 15px 15px;
+  --door-pattern-opacity: 0.45;
+}
+
+/* 6 · oval de rosa pàl·lid */
+.door--v6 .door__inner {
+  --door-bg: linear-gradient(160deg, #fff3f4, #f3d2d8);
+  --door-ink: #6b1c30;
+  --door-radius: 48% 48% 42% 42% / 56% 56% 44% 44%;
+  --door-line: rgba(131, 37, 64, 0.28);
+  --door-pattern: repeating-radial-gradient(circle at 50% 120%, rgba(131, 37, 64, 0.1) 0 2px, transparent 2px 12px);
+  --door-pattern-opacity: 0.8;
+}
+
+/* 7 · vi amb doble marc */
+.door--v7 .door__inner {
+  --door-bg: linear-gradient(170deg, #521424, #2e0a12);
+  --door-ink: #efd59a;
+  --door-radius: 10px;
+  --door-line: rgba(239, 213, 154, 0.6);
+  --door-pattern: repeating-linear-gradient(90deg, rgba(239, 213, 154, 0.09) 0 1px, transparent 1px 14px);
+  --door-pattern-opacity: 0.9;
+}
+
+.door--v7 .door__frame {
+  inset: 5px;
+  border: 3px double rgba(239, 213, 154, 0.5);
+}
+
+/* 8 · crema escocesa */
+.door--v8 .door__inner {
+  --door-bg: linear-gradient(160deg, #fffbf3, #f6e7d3);
+  --door-ink: #6b1c30;
+  --door-radius: 50% 50% 12px 12px / 32% 32% 10px 10px;
+  --door-line: rgba(122, 31, 51, 0.3);
+  --door-pattern:
+    repeating-linear-gradient(0deg, rgba(131, 37, 64, 0.14) 0 1px, transparent 1px 18px),
+    repeating-linear-gradient(90deg, rgba(199, 159, 85, 0.24) 0 1px, transparent 1px 18px);
+  --door-pattern-opacity: 0.85;
+}
+
+/* 9 · nit estrellada */
+.door--v9 .door__inner {
+  --door-bg: radial-gradient(120% 100% at 50% 0%, #6b1c30, #2e0a12 70%);
+  --door-ink: #f3d2d8;
+  --door-radius: 50%;
+  --door-line: rgba(243, 210, 216, 0.35);
+  --door-pattern:
+    radial-gradient(circle, rgba(255, 255, 255, 0.7) 1px, transparent 1.4px),
+    radial-gradient(circle, rgba(247, 231, 190, 0.5) 1.4px, transparent 2px);
+  --door-pattern-size: 22px 22px, 34px 34px;
+  --door-pattern-opacity: 0.6;
+}
+
+/* 10 · or amb franges verticals */
+.door--v10 .door__inner {
+  --door-bg: linear-gradient(160deg, #efd59a, #c79f55);
+  --door-ink: #4a1220;
+  --door-radius: 9px;
+  --door-line: rgba(122, 31, 51, 0.45);
+  --door-pattern: repeating-linear-gradient(90deg, rgba(122, 31, 51, 0.14) 0 2px, transparent 2px 13px);
+  --door-pattern-opacity: 0.7;
+}
+
+/* 11 · cor de rosa */
+.door--v11 .door__inner {
+  --door-bg: linear-gradient(150deg, #f3d2d8, #e7b4bf);
+  --door-ink: #6b1c30;
+  --door-radius: 46% 46% 44% 44% / 52% 52% 46% 46%;
+  --door-line: rgba(107, 28, 48, 0.3);
+  --door-pattern:
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.55) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 70% 70%, rgba(131, 37, 64, 0.18) 0 2px, transparent 2.6px);
+  --door-pattern-size: 20px 20px;
+  --door-pattern-opacity: 0.9;
+}
+
+/* 12 · cercle de vi amb anell */
+.door--v12 .door__inner {
+  --door-bg: linear-gradient(160deg, #6b1c30, #3f0e1a);
+  --door-ink: #f7e7be;
+  --door-radius: 50%;
+  --door-line: rgba(239, 213, 154, 0.55);
+  --door-pattern: radial-gradient(circle, transparent 58%, rgba(239, 213, 154, 0.35) 59% 60%, transparent 61%);
+  --door-pattern-opacity: 0.9;
+}
+
+/* 13 · crema amb punts */
+.door--v13 .door__inner {
+  --door-bg: linear-gradient(160deg, #fffbf3, #f6e7d3);
+  --door-ink: #832540;
+  --door-radius: 20px;
+  --door-line: rgba(199, 159, 85, 0.55);
+  --door-pattern: radial-gradient(circle, rgba(131, 37, 64, 0.22) 1.4px, transparent 2px);
+  --door-pattern-size: 17px 17px;
+  --door-pattern-opacity: 0.7;
+}
+
+/* 14 · pruna amb flocs de neu */
+.door--v14 .door__inner {
+  --door-bg: linear-gradient(165deg, #832540, #521424);
+  --door-ink: #fff5e7;
+  --door-radius: 50% 50% 14px 14px / 36% 36% 10px 10px;
+  --door-line: rgba(255, 245, 231, 0.35);
+  --door-pattern:
+    linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.3)),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.3));
+  --door-pattern-size: 5px 5px;
+  --door-pattern-opacity: 0.18;
+}
+
+/* 15 · or amb raigs suaus */
+.door--v15 .door__inner {
+  --door-bg: linear-gradient(160deg, #f7e7be, #ddb86f);
+  --door-ink: #4a1220;
+  --door-radius: 14px;
+  --door-line: rgba(74, 18, 32, 0.35);
+  --door-pattern: repeating-conic-gradient(from 200deg at 50% 115%, rgba(122, 31, 51, 0.13) 0 4deg, transparent 4deg 15deg);
+  --door-pattern-opacity: 0.8;
+}
+
+/* 16 · rosa amb diagonals */
+.door--v16 .door__inner {
+  --door-bg: linear-gradient(150deg, #fbe6e9, #e7b4bf);
+  --door-ink: #6b1c30;
+  --door-radius: 50%;
+  --door-line: rgba(107, 28, 48, 0.32);
+  --door-pattern: repeating-linear-gradient(-45deg, rgba(107, 28, 48, 0.14) 0 1px, transparent 1px 10px);
+  --door-pattern-opacity: 0.8;
+}
+
+/* 17 · vi amb graella daurada */
+.door--v17 .door__inner {
+  --door-bg: linear-gradient(160deg, #521424, #2e0a12);
+  --door-ink: #efd59a;
+  --door-radius: 26%;
+  --door-line: rgba(239, 213, 154, 0.5);
+  --door-pattern:
+    repeating-linear-gradient(0deg, rgba(239, 213, 154, 0.12) 0 1px, transparent 1px 16px),
+    repeating-linear-gradient(90deg, rgba(239, 213, 154, 0.12) 0 1px, transparent 1px 16px);
+  --door-pattern-opacity: 0.9;
+}
+
+/* 18 · crema amb estrelles */
+.door--v18 .door__inner {
+  --door-bg: linear-gradient(160deg, #fffbf3, #f6e7d3);
+  --door-ink: #832540;
+  --door-radius: 50%;
+  --door-line: rgba(199, 159, 85, 0.6);
+  --door-pattern:
+    radial-gradient(circle, rgba(199, 159, 85, 0.5) 1.4px, transparent 2px),
+    radial-gradient(circle, rgba(131, 37, 64, 0.25) 1px, transparent 1.5px);
+  --door-pattern-size: 26px 26px, 17px 17px;
+  --door-pattern-opacity: 0.75;
+}
+
+/* 19 · arc de vi amb marc interior */
+.door--v19 .door__inner {
+  --door-bg: linear-gradient(170deg, #3f0e1a, #24070e);
+  --door-ink: #f7e7be;
+  --door-radius: 50% 50% 12px 12px / 40% 40% 10px 10px;
+  --door-line: rgba(239, 213, 154, 0.5);
+  --door-pattern: radial-gradient(circle at 50% 0%, rgba(239, 213, 154, 0.22), transparent 55%);
+  --door-pattern-opacity: 1;
+}
+
+.door--v19 .door__frame {
+  inset: 5px;
+  border: 1px solid rgba(239, 213, 154, 0.4);
+  box-shadow: inset 0 0 0 4px rgba(46, 10, 18, 0.9), inset 0 0 0 5px rgba(239, 213, 154, 0.3);
+}
+
+/* 20 · rosa amb franges fines */
+.door--v20 .door__inner {
+  --door-bg: linear-gradient(150deg, #fbe6e9, #f3d2d8);
+  --door-ink: #6b1c30;
+  --door-radius: 18px;
+  --door-line: rgba(131, 37, 64, 0.28);
+  --door-pattern: repeating-linear-gradient(90deg, rgba(131, 37, 64, 0.13) 0 1px, transparent 1px 9px);
+  --door-pattern-opacity: 0.75;
+}
+
+/* 21 · pruna amb puntets daurats */
+.door--v21 .door__inner {
+  --door-bg: radial-gradient(110% 100% at 50% 10%, #832540, #3f0e1a 75%);
+  --door-ink: #f7e7be;
+  --door-radius: 50%;
+  --door-line: rgba(239, 213, 154, 0.45);
+  --door-pattern: radial-gradient(circle, rgba(239, 213, 154, 0.55) 1px, transparent 1.7px);
+  --door-pattern-size: 12px 12px;
+  --door-pattern-opacity: 0.5;
+}
+
+/* 22 · crema i or amb ventalls */
+.door--v22 .door__inner {
+  --door-bg: linear-gradient(160deg, #fffbf3, #efd59a);
+  --door-ink: #521424;
+  --door-radius: 50% 50% 14px 14px / 30% 30% 10px 10px;
+  --door-line: rgba(122, 31, 51, 0.4);
+  --door-pattern: repeating-radial-gradient(circle at 50% 110%, rgba(122, 31, 51, 0.12) 0 3px, transparent 3px 14px);
+  --door-pattern-opacity: 0.9;
+}
+
+/* 23 · vi amb diagonals daurades */
+.door--v23 .door__inner {
+  --door-bg: linear-gradient(155deg, #6b1c30, #3f0e1a);
+  --door-ink: #efd59a;
+  --door-radius: 12px;
+  --door-line: rgba(239, 213, 154, 0.55);
+  --door-pattern: repeating-linear-gradient(45deg, rgba(239, 213, 154, 0.16) 0 1px, transparent 1px 12px);
+  --door-pattern-opacity: 0.9;
+}
+
+/* 24 · la gran finestra daurada */
+.door--v24 .door__inner {
+  --door-bg: linear-gradient(145deg, #fff5e7 0%, #efd59a 35%, #c79f55 68%, #f7e7be 100%);
+  --door-ink: #521424;
+  --door-radius: 50% 50% 16px 16px / 30% 30% 10px 10px;
+  --door-line: rgba(255, 255, 255, 0.65);
+  --door-pattern: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.7), transparent 45%);
+  --door-pattern-opacity: 1;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 0 0 1px rgba(239, 213, 154, 0.6),
+    0 0 34px -6px rgba(239, 213, 154, 0.7),
+    0 18px 30px -18px rgba(0, 0, 0, 0.9);
+}
+
+.door--v24 .door__frame {
+  inset: 5px;
+  border: 1px solid rgba(82, 20, 36, 0.35);
+}
+
+.door--v24 .door__orn {
+  width: clamp(16px, 24%, 28px);
+}
+
+.door--v24 .door__num {
+  font-size: clamp(1.8rem, 7vw, 3rem);
+  font-weight: 700;
+}
+
+.door--v24 .door__badge {
+  background: rgba(82, 20, 36, 0.85);
+  color: var(--gold-100);
+}
+
+.door--v24.is-unlocked .door__inner {
+  animation: grandGlow 4.5s ease-in-out infinite;
+}
+
+/* ---------- Animacions ---------- */
+@keyframes doorIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes doorSweep {
+  0% { transform: translateX(-75%) rotate(8deg); }
+  55%, 100% { transform: translateX(75%) rotate(8deg); }
+}
+
+@keyframes doorShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px) rotate(-1.5deg); }
+  40% { transform: translateX(5px) rotate(1.5deg); }
+  60% { transform: translateX(-4px) rotate(-1deg); }
+  80% { transform: translateX(3px) rotate(0.6deg); }
+}
+
+@keyframes doorOpen {
+  0% { transform: rotateY(0deg); }
+  45% { transform: rotateY(-58deg) scale(1.05); filter: brightness(1.45); }
+  100% { transform: rotateY(-96deg); opacity: 0; }
+}
+
+@keyframes grandGlow {
+  0%, 100% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 0 1px rgba(239, 213, 154, 0.6), 0 0 30px -8px rgba(239, 213, 154, 0.6), 0 18px 30px -18px rgba(0, 0, 0, 0.9); }
+  50% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 0 1px rgba(255, 245, 231, 0.85), 0 0 52px -4px rgba(239, 213, 154, 0.9), 0 18px 30px -18px rgba(0, 0, 0, 0.9); }
+}
+
+/* ---------- Partícules d'obertura ---------- */
+.burst {
+  position: fixed;
+  z-index: 160;
+  pointer-events: none;
+}
+
+.burst span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--s, 4px);
+  height: var(--s, 4px);
+  border-radius: 50%;
+  background: var(--gold-200);
+  box-shadow: 0 0 8px rgba(247, 231, 190, 0.8);
+  animation: burstFly 0.95s var(--ease-spring) both;
+  animation-delay: var(--d, 0s);
+}
+
+.burst span:nth-child(3n) { background: var(--rose-200); }
+.burst span:nth-child(3n + 1) { border-radius: 1px; }
+
+@keyframes burstFly {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.4); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x, 0), var(--y, 0)) scale(1.1) rotate(120deg); }
+}
+
+/* ---------- Confeti final ---------- */
+.confetti-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 180;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti-layer i {
+  position: absolute;
+  top: -20px;
+  left: var(--left, 50%);
+  width: var(--w, 8px);
+  height: var(--h, 12px);
+  border-radius: var(--r, 2px);
+  background: var(--c, var(--gold-200));
+  opacity: 0.95;
+  animation: confettiFall var(--dur, 4s) linear var(--delay, 0s) forwards;
+}
+
+@keyframes confettiFall {
+  0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translate3d(var(--drift, 0), 108vh, 0) rotate(var(--spin, 540deg)); opacity: 0.9; }
+}
